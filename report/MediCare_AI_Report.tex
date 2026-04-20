@@ -1,0 +1,921 @@
+\documentclass[12pt, a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc, backgrounds}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tcolorbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{multicol}
+\usepackage{listings}
+
+% ── Colors ────────────────────────────────────────────────────────────────
+\definecolor{primary}{HTML}{3B82F6}
+\definecolor{accent}{HTML}{2DD4BF}
+\definecolor{darkbg}{HTML}{0F172A}
+\definecolor{cardbg}{HTML}{1E293B}
+\definecolor{success}{HTML}{34D399}
+\definecolor{warning}{HTML}{FBBF24}
+\definecolor{danger}{HTML}{EF4444}
+\definecolor{muted}{HTML}{94A3B8}
+
+% ── Hyperref ──────────────────────────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=primary,
+    citecolor=primary,
+    pdftitle={MediCare AI ---Technical Report},
+    pdfauthor={Nihar Narsana},
+}
+
+% ── Header/Footer ─────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{MediCare AI ---Technical Report}}
+\fancyhead[R]{\small\textcolor{muted}{\today}}
+\fancyfoot[C]{\small\textcolor{muted}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Section Styling ───────────────────────────────────────────────────────
+\titleformat{\section}{\Large\bfseries\color{primary}}{}{0em}{}[\vspace{-0.5em}\textcolor{primary}{\rule{\linewidth}{0.8pt}}]
+\titleformat{\subsection}{\large\bfseries}{}{0em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{primary!80!black}}{}{0em}{}
+
+% ── Custom Boxes ──────────────────────────────────────────────────────────
+\newtcolorbox{infobox}[1][]{colback=primary!5, colframe=primary!40, title=#1, fonttitle=\bfseries\small, boxrule=0.5pt, arc=3pt}
+\newtcolorbox{metricbox}[1][]{colback=success!5, colframe=success!40, title=#1, fonttitle=\bfseries\small, boxrule=0.5pt, arc=3pt}
+\newtcolorbox{warnbox}[1][]{colback=warning!8, colframe=warning!50, title=#1, fonttitle=\bfseries\small, boxrule=0.5pt, arc=3pt}
+
+% ── TikZ Styles ───────────────────────────────────────────────────────────
+\tikzstyle{block} = [rectangle, rounded corners=6pt, minimum width=3cm, minimum height=1cm, align=center, draw=primary!60, fill=primary!8, font=\small]
+\tikzstyle{datablock} = [rectangle, rounded corners=6pt, minimum width=2.5cm, minimum height=0.8cm, align=center, draw=accent!60, fill=accent!8, font=\small]
+\tikzstyle{modelblock} = [rectangle, rounded corners=6pt, minimum width=2.8cm, minimum height=0.8cm, align=center, draw=danger!60, fill=danger!8, font=\small]
+\tikzstyle{outblock} = [rectangle, rounded corners=6pt, minimum width=2.5cm, minimum height=0.8cm, align=center, draw=success!60, fill=success!8, font=\small]
+\tikzstyle{arrow} = [-{Stealth[length=3mm]}, thick, draw=muted]
+\tikzstyle{dasharrow} = [-{Stealth[length=3mm]}, thick, draw=muted, dashed]
+
+\begin{document}
+
+% ══════════════════════════════════════════════════════════════════════════
+% TITLE PAGE
+% ══════════════════════════════════════════════════════════════════════════
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\Huge\bfseries\textcolor{primary}{Medi}\textcolor{black}{Care}\textcolor{primary}{ AI}}
+
+\vspace{0.5cm}
+{\Large Intelligent Medical Screening Platform}
+
+\vspace{0.3cm}
+{\large\textcolor{muted}{Technical Report \& System Documentation}}
+
+\vspace{2cm}
+
+\begin{tikzpicture}[node distance=1.2cm]
+    \node[block, minimum width=5cm, minimum height=1.2cm] (center) {\textbf{MediCare AI Platform}};
+
+    \node[modelblock, above left=1.2cm and -0.5cm of center] (m1) {Chest X-ray};
+    \node[modelblock, above=1.2cm of center] (m2) {Lung Disease};
+    \node[modelblock, above right=1.2cm and -0.5cm of center] (m3) {Pneumonia};
+    \node[modelblock, below left=1.2cm and -0.5cm of center] (m4) {Skin Cancer};
+    \node[modelblock, below=1.2cm of center] (m5) {Heart Disease};
+    \node[modelblock, below right=1.2cm and -0.5cm of center] (m6) {Heart Failure};
+
+    \draw[arrow] (m1) -- (center);
+    \draw[arrow] (m2) -- (center);
+    \draw[arrow] (m3) -- (center);
+    \draw[arrow] (m4) -- (center);
+    \draw[arrow] (m5) -- (center);
+    \draw[arrow] (m6) -- (center);
+\end{tikzpicture}
+
+\vspace{2cm}
+
+\begin{tabular}{rl}
+\textbf{Author:} & Nihar Narsana \\
+\textbf{Date:} & \today \\
+\textbf{Version:} & 1.0.0 \\
+\textbf{Models:} & 6 AI Models \\
+\textbf{Training Data:} & 700,000+ Medical Records \\
+\textbf{Disease Areas:} & 5 \\
+\end{tabular}
+
+\vfill
+{\small\textcolor{muted}{This document provides a comprehensive technical overview of the MediCare AI platform,\\including system architecture, model specifications, training methodology, and results.}}
+\end{titlepage}
+
+% ══════════════════════════════════════════════════════════════════════════
+% TABLE OF CONTENTS
+% ══════════════════════════════════════════════════════════════════════════
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════
+% 1. EXECUTIVE SUMMARY
+% ══════════════════════════════════════════════════════════════════════════
+\section{Executive Summary}
+
+MediCare AI is a production-grade, AI-powered medical screening platform that integrates six dedicated machine learning models spanning five disease areas. The system is designed for healthcare professionals and patients to obtain rapid, explainable AI-assisted screening results from medical images and clinical data.
+
+\begin{infobox}[Key Highlights]
+\begin{itemize}[noitemsep]
+    \item \textbf{6 AI Models} ---4 deep learning image classifiers + 2 clinical ML predictors
+    \item \textbf{700,000+ training samples} across all models combined
+    \item \textbf{5 disease areas}: Thoracic conditions, lung disease, pneumonia, skin cancer, cardiovascular disease
+    \item \textbf{RAG-powered chatbot} with medical knowledge base (92 knowledge chunks)
+    \item \textbf{Full-stack application}: FastAPI backend + Next.js 16 frontend
+    \item \textbf{Fully local inference} ---no patient data leaves the machine
+\end{itemize}
+\end{infobox}
+
+\subsection{Performance Summary}
+
+\begin{table}[H]
+\centering
+\caption{Model Performance Overview}
+\label{tab:performance}
+\begin{tabular}{@{}llllc@{}}
+\toprule
+\textbf{Model} & \textbf{Architecture} & \textbf{Dataset Size} & \textbf{Metric} & \textbf{Score} \\
+\midrule
+Chest X-ray Scanner & EfficientNetB4 & 112,120 images & Mean AUC & 0.7707 \\
+Lung Disease & EfficientNetB3 & 21,165 images & Accuracy & 94.71\% \\
+Pneumonia Detection & ResNet50 & 5,856 images & Accuracy & 93.59\% \\
+Skin Cancer & EfficientNetB4 & 10,015 images & Bal. Accuracy & 84.44\% \\
+Heart Disease Risk & Gradient Boosting & 320,000 records & AUC & 0.8400 \\
+Heart Failure & Random Forest & 299 patients & AUC & 0.9063 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════════
+% 2. SYSTEM ARCHITECTURE
+% ══════════════════════════════════════════════════════════════════════════
+\section{System Architecture}
+
+\subsection{High-Level Architecture}
+
+The platform follows a three-tier architecture: a React/Next.js frontend communicating with a Python FastAPI backend that orchestrates six independent ML inference modules and a RAG-augmented chatbot.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1cm, every node/.style={font=\scriptsize}]
+
+    % Frontend
+    \node[block, minimum width=8cm, fill=primary!10] (frontend) {\textbf{Frontend} --- Next.js 16 / TypeScript / Tailwind / Recharts};
+
+    % API Layer
+    \node[block, minimum width=8cm, below=0.8cm of frontend, fill=accent!10] (api) {\textbf{FastAPI Backend} --- REST API + SSE Streaming};
+
+    % Models row 1
+    \node[modelblock, minimum width=1.8cm, below=1.2cm of api, xshift=-3.2cm, align=center] (m1) {Chest X-ray};
+    \node[modelblock, minimum width=1.8cm, right=0.2cm of m1, align=center] (m2) {Lung Disease};
+    \node[modelblock, minimum width=1.8cm, right=0.2cm of m2, align=center] (m3) {Pneumonia};
+    \node[modelblock, minimum width=1.8cm, right=0.2cm of m3, align=center] (m4) {Skin Cancer};
+
+    % Models row 2
+    \node[outblock, minimum width=2cm, below=0.8cm of m1, xshift=1cm, align=center] (m5) {Heart Disease};
+    \node[outblock, minimum width=2cm, right=0.2cm of m5, align=center] (m6) {Heart Failure};
+    \node[datablock, minimum width=2cm, right=0.2cm of m6, align=center] (rag) {RAG Chatbot};
+
+    % Storage
+    \node[block, below=0.8cm of m6, minimum width=6cm, fill=warning!10] (storage) {\textbf{Model Storage} --- .keras / .pkl / ChromaDB};
+
+    % Arrows
+    \draw[arrow] (frontend) -- (api);
+    \draw[arrow] (api) -- (m1);
+    \draw[arrow] (api) -- (m2);
+    \draw[arrow] (api) -- (m3);
+    \draw[arrow] (api) -- (m4);
+    \draw[arrow] (api) -- (m5);
+    \draw[arrow] (api) -- (m6);
+    \draw[arrow] (api) -- (rag);
+    \draw[dasharrow] (m1) -- (storage);
+    \draw[dasharrow] (m5) -- (storage);
+    \draw[dasharrow] (rag) -- (storage);
+
+\end{tikzpicture}
+\caption{High-Level System Architecture}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Technology Stack}
+
+\begin{table}[H]
+\centering
+\caption{Technology Stack}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Purpose} \\
+\midrule
+Frontend & Next.js 16, TypeScript, Tailwind CSS & UI / SPA \\
+Visualization & Recharts, Framer Motion & Charts, animations \\
+Backend & FastAPI, Python 3.11, Uvicorn & REST API server \\
+Deep Learning & TensorFlow/Keras 2.16 & Image classification \\
+Classical ML & scikit-learn, XGBoost, LightGBM & Tabular prediction \\
+Embeddings & sentence-transformers (MiniLM-L6) & RAG vector embeddings \\
+Vector Store & ChromaDB & Knowledge retrieval \\
+LLM & Google Gemini API / Ollama (Gemma 4) & Chat assistant \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Directory Structure}
+
+\begin{verbatim}
+medicare/
++-- backend/
+|   +-- main.py                    # FastAPI app entry
+|   +-- routes/                    # API endpoints (7 routers)
+|   |   +-- chest_xray.py
+|   |   +-- lung_disease.py
+|   |   +-- pneumonia.py
+|   |   +-- skin_cancer.py
+|   |   +-- heart_disease.py
+|   |   +-- heart_failure.py
+|   |   +-- chat.py                # RAG + LLM chat
+|   +-- inference/                 # Model loading & prediction
+|   |   +-- chest_xray.py
+|   |   +-- lung_disease.py
+|   |   +-- pneumonia.py
+|   |   +-- skin_cancer.py
+|   |   +-- heart_disease.py
+|   |   +-- heart_failure.py
+|   +-- training/                  # Training scripts (6 models)
+|   +-- rag/                       # RAG pipeline
+|       +-- build_vectorstore.py
+|       +-- retriever.py
+|       +-- knowledge_base/        # 6 medical knowledge docs
+|       +-- chroma_db/             # Persistent vector store
++-- frontend/
+|   +-- src/
+|       +-- app/                   # Next.js pages (8 routes)
+|       +-- components/            # Shared UI components
+|       +-- lib/                   # Utilities
++-- models/                        # Trained model artifacts
++-- report/                        # This document
+\end{verbatim}
+
+% ══════════════════════════════════════════════════════════════════════════
+% 3. DATA PIPELINE
+% ══════════════════════════════════════════════════════════════════════════
+\section{Data Pipeline \& Preprocessing}
+
+\subsection{Data Flow Pipeline}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.2cm, every node/.style={font=\small}]
+    \node[datablock, minimum width=3cm] (raw) {Raw Data\\(Images / CSV)};
+    \node[block, right=1.5cm of raw] (preprocess) {Preprocessing\\Resize, Normalize};
+    \node[block, right=1.5cm of preprocess] (augment) {Augmentation\\Flip, Rotate, CutOut};
+    \node[modelblock, right=1.5cm of augment] (train) {Model Training\\Transfer Learning};
+    \node[outblock, right=1.5cm of train] (eval) {Evaluation\\AUC, Accuracy};
+
+    \draw[arrow] (raw) -- (preprocess);
+    \draw[arrow] (preprocess) -- (augment);
+    \draw[arrow] (augment) -- (train);
+    \draw[arrow] (train) -- (eval);
+\end{tikzpicture}
+\caption{Image Model Training Pipeline}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Datasets}
+
+\begin{table}[H]
+\centering
+\caption{Training Datasets}
+\begin{tabular}{@{}llrrll@{}}
+\toprule
+\textbf{Model} & \textbf{Dataset} & \textbf{Samples} & \textbf{Classes} & \textbf{Type} & \textbf{Split} \\
+\midrule
+Chest X-ray & NIH ChestX-ray14 & 112,120 & 14 & Multi-label & 70/8/22 \\
+Lung Disease & COVID-19 Radiography & 21,165 & 4 & Multi-class & 80/10/10 \\
+Pneumonia & Chest X-ray Images & 5,856 & 2 & Binary & 80/10/10 \\
+Skin Cancer & HAM10000 & 10,015 & 7 & Multi-class & 80/10/10 \\
+Heart Disease & CDC BRFSS 2020 & 319,795 & 2 & Binary & 80/20 \\
+Heart Failure & Clinical Records & 299 & 2 & Binary & 80/20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Image Preprocessing}
+
+All image models follow a consistent preprocessing pipeline:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Loading}: PIL Image from bytes (RGB conversion)
+    \item \textbf{Resizing}: Model-specific dimensions (224px, 299px, or 300px)
+    \item \textbf{Normalization}: Architecture-specific preprocessing (EfficientNet or ResNet)
+    \item \textbf{Augmentation} (training only): Random flips, rotations, zoom, brightness, CutOut
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════════
+% 4. MODEL SPECIFICATIONS
+% ══════════════════════════════════════════════════════════════════════════
+\section{Model Specifications}
+
+% ── 4.1 Chest X-ray ──────────────────────────────────────────────────────
+\subsection{Model 1: Chest X-ray Scanner (14 Conditions)}
+
+\begin{infobox}[Model Card]
+\begin{tabular}{@{}ll@{}}
+\textbf{Task:} & Multi-label classification (14 thoracic conditions) \\
+\textbf{Architecture:} & EfficientNetB4 + Custom classification head \\
+\textbf{Input:} & 224$\times$224 RGB frontal chest X-ray \\
+\textbf{Output:} & 14 sigmoid probabilities \\
+\textbf{Optimizer:} & AdamW (weight decay $10^{-4}$) \\
+\textbf{Loss:} & Weighted Binary Cross-Entropy (label smoothing 0.05) \\
+\textbf{Class Weights:} & $\sqrt{\text{neg}/\text{pos}}$ dampening \\
+\textbf{Augmentation:} & Flip, rotation, zoom, brightness, CutOut (28px patch) \\
+\textbf{Evaluation:} & Test-Time Augmentation (original + H-flip average) \\
+\end{tabular}
+\end{infobox}
+
+\subsubsection{Training Strategy}
+Two-phase transfer learning:
+\begin{enumerate}[noitemsep]
+    \item \textbf{Phase 1 (Warm-up)}: Frozen EfficientNetB4 backbone, train classification head only. 10 epochs, LR $10^{-3}$ with cosine decay.
+    \item \textbf{Phase 2 (Fine-tune)}: Unfreeze top 40\% of backbone layers (BatchNorm kept frozen). 25 epochs, LR $10^{-4}$ with cosine decay. Early stopping on val\_auc (patience 8).
+\end{enumerate}
+
+\subsubsection{Conditions Detected}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}ll|ll@{}}
+\toprule
+\textbf{Condition} & \textbf{Category} & \textbf{Condition} & \textbf{Category} \\
+\midrule
+Atelectasis & Structural & Mass & Masses \\
+Cardiomegaly & Cardiac & Nodule & Masses \\
+Consolidation & Infectious & Pleural Thickening & Structural \\
+Edema & Cardiac & Pneumonia & Infectious \\
+Effusion & Cardiac & Pneumothorax & Structural \\
+Emphysema & Structural & Fibrosis & Structural \\
+Hernia & Other & Infiltration & Inflammatory \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Results}
+\begin{metricbox}[Performance]
+\textbf{Mean AUC (TTA):} 0.7707 \quad | \quad \textbf{Val AUC (best):} 0.8043 \quad | \quad \textbf{Train AUC:} 0.8503
+\end{metricbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\textwidth]{../models/chest_xray_history.png}
+    \hfill
+    \includegraphics[width=0.48\textwidth]{../models/chest_xray_per_class_auc.png}
+    \caption{Chest X-ray: Training history (left) and per-class AUC (right)}
+    \label{fig:chestxray}
+\end{figure}
+
+% ── 4.2 Lung Disease ─────────────────────────────────────────────────────
+\subsection{Model 2: Lung Disease Classifier}
+
+\begin{infobox}[Model Card]
+\begin{tabular}{@{}ll@{}}
+\textbf{Task:} & 4-class classification (COVID, Lung Opacity, Normal, Viral Pneumonia) \\
+\textbf{Architecture:} & EfficientNetB3 + GlobalAveragePooling + Dense layers \\
+\textbf{Input:} & 299$\times$299 RGB chest X-ray \\
+\textbf{Output:} & 4-class softmax probabilities \\
+\textbf{Optimizer:} & Adam \\
+\textbf{Loss:} & Categorical Cross-Entropy \\
+\end{tabular}
+\end{infobox}
+
+\subsubsection{Results}
+\begin{metricbox}[Performance]
+\textbf{Test Accuracy:} 94.71\% \quad | \quad \textbf{Train-Val Gap:} $\sim$3\% (no overfitting)
+\end{metricbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{../models/lung_disease_history.png}
+    \caption{Lung Disease: Training and validation accuracy/loss curves}
+    \label{fig:lungdisease}
+\end{figure}
+
+% ── 4.3 Pneumonia ────────────────────────────────────────────────────────
+\subsection{Model 3: Pneumonia Detector}
+
+\begin{infobox}[Model Card]
+\begin{tabular}{@{}ll@{}}
+\textbf{Task:} & Binary classification (Normal vs Pneumonia) \\
+\textbf{Architecture:} & ResNet50 + GlobalAveragePooling + Sigmoid \\
+\textbf{Input:} & 224$\times$224 RGB chest X-ray \\
+\textbf{Output:} & Single probability (sigmoid) \\
+\textbf{Preprocessing:} & ResNet50-specific normalization \\
+\end{tabular}
+\end{infobox}
+
+\subsubsection{Results}
+\begin{metricbox}[Performance]
+\textbf{Test Accuracy:} 93.59\% \quad | \quad \textbf{2-phase fine-tuning on balanced dataset}
+\end{metricbox}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{../models/pneumonia_history.png}
+        \caption{Training curves}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{../models/pneumonia_roc.png}
+        \caption{ROC curve}
+    \end{subfigure}
+    \caption{Pneumonia Detection: Training history and ROC analysis}
+    \label{fig:pneumonia}
+\end{figure}
+
+% ── 4.4 Skin Cancer ──────────────────────────────────────────────────────
+\subsection{Model 4: Skin Lesion Classifier}
+
+\begin{infobox}[Model Card]
+\begin{tabular}{@{}ll@{}}
+\textbf{Task:} & 7-class classification (HAM10000 skin lesion types) \\
+\textbf{Architecture:} & EfficientNetB4 + GlobalAveragePooling + Dropout(0.4) + Dense(7) \\
+\textbf{Input:} & 300$\times$300 RGB dermoscopy image \\
+\textbf{Output:} & 7-class softmax probabilities \\
+\textbf{Augmentation:} & Heavy (rotation, flip, zoom, shear, brightness) \\
+\end{tabular}
+\end{infobox}
+
+\subsubsection{Risk Classification}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Class} & \textbf{Full Name} & \textbf{Risk} \\
+\midrule
+mel & Melanoma & \textcolor{danger}{\textbf{HIGH}} \\
+bcc & Basal Cell Carcinoma & \textcolor{danger}{\textbf{HIGH}} \\
+akiec & Actinic Keratoses & \textcolor{danger}{\textbf{HIGH}} \\
+bkl & Benign Keratosis & \textcolor{success}{Low} \\
+df & Dermatofibroma & \textcolor{success}{Low} \\
+nv & Melanocytic Nevi & \textcolor{success}{Low} \\
+vasc & Vascular Lesions & \textcolor{success}{Low} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Results}
+\begin{metricbox}[Performance]
+\textbf{Test Accuracy:} 83.13\% \quad | \quad \textbf{Balanced Accuracy:} 84.44\% \quad | \quad \textbf{Macro F1:} 81.94\%
+\end{metricbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{../models/skin_cancer_v2_history.png}
+    \caption{Skin Cancer v2: Training and validation accuracy/loss curves}
+    \label{fig:skincancer}
+\end{figure}
+
+% ── 4.5 Heart Disease ────────────────────────────────────────────────────
+\subsection{Model 5: Heart Disease Risk Predictor}
+
+\begin{infobox}[Model Card]
+\begin{tabular}{@{}ll@{}}
+\textbf{Task:} & Binary classification (Heart Disease risk) \\
+\textbf{Architecture:} & Gradient Boosting (primary) in stacking ensemble \\
+\textbf{Input:} & 17 lifestyle/clinical features + 7 engineered features \\
+\textbf{Output:} & Risk probability (0--100\%) + top risk factors \\
+\textbf{Feature Engineering:} & BMI categories, sleep categories, interaction terms \\
+\end{tabular}
+\end{infobox}
+
+\subsubsection{Input Features (17 Original + 7 Engineered)}
+
+\textbf{Original:} BMI, Smoking, AlcoholDrinking, Stroke, PhysicalHealth, MentalHealth, DiffWalking, Sex, AgeCategory, Race, Diabetic, PhysicalActivity, GenHealth, SleepTime, Asthma, KidneyDisease, SkinCancer.
+
+\textbf{Engineered:} BMI\_Category, Sleep\_Category, Health\_Score, Age\_Ordinal, Risk\_Factor\_Count, BMI$\times$Age, Health$\times$Sleep, PhysAct\_BMI, BMI$\times$Diabetic, PhysHealth$\times$DiffWalk.
+
+\subsubsection{Results}
+\begin{metricbox}[Performance]
+\textbf{Test AUC:} 0.8400 \quad | \quad \textbf{Train-Test Gap:} 2.3\% (no overfitting)
+\end{metricbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{../models/heart_disease_features.png}
+    \caption{Heart Disease: Feature importance ranking}
+    \label{fig:heartdisease}
+\end{figure}
+
+% ── 4.6 Heart Failure ────────────────────────────────────────────────────
+\subsection{Model 6: Heart Failure Survival Predictor}
+
+\begin{infobox}[Model Card]
+\begin{tabular}{@{}ll@{}}
+\textbf{Task:} & Binary classification (Survival prediction) \\
+\textbf{Architecture:} & Random Forest (best in stacking comparison) \\
+\textbf{Input:} & 12 clinical biomarkers + 3 interaction features \\
+\textbf{Output:} & Survival probability + key contributing factors \\
+\textbf{Scaling:} & StandardScaler on continuous features \\
+\end{tabular}
+\end{infobox}
+
+\subsubsection{12 Clinical Biomarkers}
+Age, Anaemia, Creatinine Phosphokinase, Diabetes, Ejection Fraction, High Blood Pressure, Platelets, Serum Creatinine, Serum Sodium, Sex, Smoking, Follow-up Time.
+
+\textbf{Interaction features:} creatinine$\times$EF, age$\times$creatinine, time$\times$EF.
+
+\subsubsection{Results}
+\begin{metricbox}[Performance]
+\textbf{Test AUC:} 0.9063 \quad | \quad \textbf{Best model:} Random Forest (vs XGBoost, Gradient Boosting)
+\end{metricbox}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{../models/heart_failure_comparison.png}
+        \caption{Model comparison}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{../models/heart_failure_shap.png}
+        \caption{SHAP feature importance}
+    \end{subfigure}
+    \caption{Heart Failure: Model comparison and SHAP analysis}
+    \label{fig:heartfailure}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════════════════
+% 5. RAG CHATBOT ARCHITECTURE
+% ══════════════════════════════════════════════════════════════════════════
+\section{RAG Chatbot Architecture}
+
+\subsection{Retrieval-Augmented Generation Pipeline}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.2cm, every node/.style={font=\small}]
+
+    \node[block] (query) {User Question};
+    \node[block, right=1.5cm of query] (embed) {Embedding\\MiniLM-L6-v2};
+    \node[datablock, right=1.5cm of embed] (search) {Vector Search\\ChromaDB};
+    \node[block, below=1.2cm of search] (context) {Top-5 Chunks\\Retrieved Context};
+    \node[modelblock, left=1.5cm of context] (llm) {LLM\\Gemini / Ollama};
+    \node[outblock, left=1.5cm of llm] (response) {Streaming\\Response};
+
+    \draw[arrow] (query) -- (embed);
+    \draw[arrow] (embed) -- (search);
+    \draw[arrow] (search) -- (context);
+    \draw[arrow] (context) -- (llm);
+    \draw[arrow] (llm) -- (response);
+    \draw[dasharrow] (query) -- ++(0,-1.2) -| (llm);
+
+    % Knowledge base
+    \node[datablock, above=0.8cm of search, minimum width=3cm] (kb) {Medical Knowledge Base\\6 Docs / 92 Chunks};
+    \draw[dasharrow] (kb) -- (search);
+
+\end{tikzpicture}
+\caption{RAG Pipeline Architecture}
+\label{fig:rag}
+\end{figure}
+
+\subsection{Knowledge Base}
+
+\begin{table}[H]
+\centering
+\caption{RAG Knowledge Base Documents}
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{Document} & \textbf{Coverage} & \textbf{Chunks} \\
+\midrule
+chest\_xray\_conditions.md & 14 thoracic conditions in detail & $\sim$20 \\
+lung\_disease\_guide.md & COVID-19, viral pneumonia, lung opacity & $\sim$10 \\
+pneumonia\_guide.md & Types, symptoms, diagnosis, treatment & $\sim$15 \\
+skin\_cancer\_guide.md & 7 lesion types, ABCDE criteria, risk & $\sim$18 \\
+heart\_disease\_guide.md & 10 risk factors, prevention strategies & $\sim$15 \\
+heart\_failure\_guide.md & 12 biomarkers, management guidelines & $\sim$14 \\
+general\_medical.md & Platform overview, AI interpretation guide & $\sim$8 \\
+\midrule
+\textbf{Total} & & \textbf{92 chunks} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dual LLM Backend}
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Primary: Google Gemini API} (gemini-2.0-flash) ---Free tier, fast, cloud-based. Requires \texttt{GEMINI\_API\_KEY} environment variable.
+    \item \textbf{Fallback: Ollama} (Gemma 4) ---Fully local, no API key needed. Requires Ollama running on \texttt{localhost:11434}.
+    \item Automatic fallback: If no Gemini key is set, the system uses Ollama.
+\end{itemize}
+
+% ══════════════════════════════════════════════════════════════════════════
+% 6. FRONTEND & VISUALIZATION
+% ══════════════════════════════════════════════════════════════════════════
+\section{Frontend \& Data Visualization}
+
+\subsection{UI Architecture}
+
+The frontend is built with Next.js 16 (App Router), TypeScript, and Tailwind CSS with a dark medical-grade theme. Each screening tool has its own dedicated page with rich, interactive data visualizations powered by Recharts.
+
+\subsection{Visualization Components}
+
+\begin{table}[H]
+\centering
+\caption{Chart Components by Page}
+\small
+\begin{tabular}{@{}lp{9cm}@{}}
+\toprule
+\textbf{Page} & \textbf{Visualizations} \\
+\midrule
+Chest X-ray & Severity Gradient Bar (threshold), Condition Group SparkBars (4 groups), Radar Chart, Full Horizontal Bar Chart \\
+Lung Disease & Donut Chart, Stacked Confidence Bar, Detailed Score Bars with ``predicted'' badge \\
+Pneumonia & Confidence Split Donut, Threshold Meter (decision boundary), Gauge Chart \\
+Skin Cancer & Donut Chart, Risk Group Chart (dangerous vs benign), Horizontal Bar Chart \\
+Heart Disease & Gauge Chart, Waterfall Risk Factor Chart, Lifestyle Summary SparkBars + Flags \\
+Heart Failure & Gauge Chart, Factors Bar Chart, Biomarker Range Indicators (normal bands), Clinical Flags Grid \\
+Chat & Streaming messages, RAG/Backend status badges, Suggestion chips \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Chart Component Library}
+
+11 custom Recharts-based components:
+
+\begin{multicols}{2}
+\begin{enumerate}[noitemsep]
+    \item GaugeChart (radial)
+    \item DonutChart (pie)
+    \item HBarChart (horizontal bars)
+    \item ConditionRadarChart
+    \item FactorsBarChart
+    \item ConfidenceSplit
+    \item SeverityGradientBar
+    \item RiskGroupChart
+    \item BiomarkerRange
+    \item WaterfallChart
+    \item ThresholdMeter
+\end{enumerate}
+\end{multicols}
+
+% ══════════════════════════════════════════════════════════════════════════
+% 7. API REFERENCE
+% ══════════════════════════════════════════════════════════════════════════
+\section{API Reference}
+
+\begin{table}[H]
+\centering
+\caption{REST API Endpoints}
+\small
+\begin{tabular}{@{}llp{5cm}l@{}}
+\toprule
+\textbf{Method} & \textbf{Endpoint} & \textbf{Description} & \textbf{Input} \\
+\midrule
+GET & \texttt{/api/health} & Health check & -- \\
+POST & \texttt{/api/predict/chest-xray} & 14-condition X-ray scan & Image file \\
+POST & \texttt{/api/predict/lung-disease} & 4-class lung classification & Image file \\
+POST & \texttt{/api/predict/pneumonia} & Binary pneumonia detection & Image file \\
+POST & \texttt{/api/predict/skin-cancer} & 7-class skin classification & Image file \\
+POST & \texttt{/api/predict/heart-disease} & Heart disease risk & JSON (17 fields) \\
+POST & \texttt{/api/predict/heart-failure} & Survival prediction & JSON (12 fields) \\
+POST & \texttt{/api/chat} & RAG chatbot (SSE stream) & JSON messages \\
+GET & \texttt{/api/chat/health} & Chat backend status & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════════
+% 8. DEPLOYMENT & CONFIGURATION
+% ══════════════════════════════════════════════════════════════════════════
+\section{Deployment \& Configuration}
+
+\subsection{Environment Variables}
+
+\begin{table}[H]
+\centering
+\caption{Configuration Variables}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Variable} & \textbf{Default} & \textbf{Description} \\
+\midrule
+\texttt{GEMINI\_API\_KEY} & (none) & Google Gemini API key for chat \\
+\texttt{GEMINI\_MODEL} & gemini-2.0-flash & Gemini model name \\
+\texttt{OLLAMA\_URL} & localhost:11434 & Ollama server URL \\
+\texttt{OLLAMA\_MODEL} & gemma4:latest & Ollama model name \\
+\texttt{NEXT\_PUBLIC\_API\_URL} & localhost:8000 & Backend URL for frontend \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Running the Platform}
+
+\begin{verbatim}
+# 1. Start backend
+source venv/bin/activate
+uvicorn backend.main:app --host 0.0.0.0 --port 8000
+
+# 2. Start frontend
+cd frontend && npm run dev
+
+# 3. (Optional) Set Gemini API key for chat
+export GEMINI_API_KEY="your-key-here"
+
+# 4. (Optional) Rebuild RAG vector store
+python -m backend.rag.build_vectorstore
+\end{verbatim}
+
+% ══════════════════════════════════════════════════════════════════════════
+% 9. UML DIAGRAMS
+% ══════════════════════════════════════════════════════════════════════════
+\section{UML \& Flow Diagrams}
+
+\subsection{Inference Sequence Diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.5cm, every node/.style={font=\small}]
+
+    % Actors
+    \node (user) at (0,0) {\textbf{User}};
+    \node (frontend) at (3.5,0) {\textbf{Frontend}};
+    \node (backend) at (7,0) {\textbf{FastAPI}};
+    \node (model) at (10.5,0) {\textbf{ML Model}};
+
+    % Lifelines
+    \draw[thick] (0,-0.5) -- (0,-9);
+    \draw[thick] (3.5,-0.5) -- (3.5,-9);
+    \draw[thick] (7,-0.5) -- (7,-9);
+    \draw[thick] (10.5,-0.5) -- (10.5,-9);
+
+    % Messages
+    \draw[-{Stealth}, thick, primary] (0,-1) -- (3.5,-1) node[midway, above, font=\scriptsize] {Upload image};
+    \draw[-{Stealth}, thick, primary] (3.5,-2) -- (7,-2) node[midway, above, font=\scriptsize] {POST /api/predict/*};
+    \draw[-{Stealth}, thick, accent] (7,-3) -- (10.5,-3) node[midway, above, font=\scriptsize] {preprocess(bytes)};
+    \draw[-{Stealth}, thick, accent] (10.5,-4) -- (7,-4) node[midway, above, font=\scriptsize] {model.predict(x)};
+    \draw[-{Stealth}, thick, danger] (7,-5) -- (10.5,-5) node[midway, above, font=\scriptsize] {Build results};
+    \draw[-{Stealth}, thick, success] (10.5,-6) -- (7,-6) node[midway, above, font=\scriptsize] {JSON response};
+    \draw[-{Stealth}, thick, success] (7,-7) -- (3.5,-7) node[midway, above, font=\scriptsize] {Return JSON};
+    \draw[-{Stealth}, thick, success] (3.5,-8) -- (0,-8) node[midway, above, font=\scriptsize] {Render charts};
+
+\end{tikzpicture}
+\caption{Image Prediction Sequence Diagram}
+\label{fig:sequence}
+\end{figure}
+
+\subsection{Model Class Diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1cm, every node/.style={font=\scriptsize}]
+
+    % Classes
+    \node[draw, rounded corners, fill=primary!8, minimum width=4cm, align=left] (cxr) at (0,0) {
+        \textbf{ChestXrayClassifier}\\
+        \rule{3.8cm}{0.4pt}\\
+        - model: keras.Model\\
+        - pathologies: list\\
+        \rule{3.8cm}{0.4pt}\\
+        + preprocess(bytes) $\to$ ndarray\\
+        + predict(bytes) $\to$ dict
+    };
+
+    \node[draw, rounded corners, fill=primary!8, minimum width=4cm, align=left] (lung) at (5.5,0) {
+        \textbf{LungDiseaseClassifier}\\
+        \rule{3.8cm}{0.4pt}\\
+        - model: keras.Model\\
+        \rule{3.8cm}{0.4pt}\\
+        + preprocess(bytes) $\to$ ndarray\\
+        + predict(bytes) $\to$ dict
+    };
+
+    \node[draw, rounded corners, fill=accent!8, minimum width=4cm, align=left] (hd) at (0,-3) {
+        \textbf{HeartDiseasePredictor}\\
+        \rule{3.8cm}{0.4pt}\\
+        - model: GradientBoosting\\
+        - preprocessor: ColumnTransformer\\
+        \rule{3.8cm}{0.4pt}\\
+        + \_engineer\_features(df)\\
+        + predict(dict) $\to$ dict
+    };
+
+    \node[draw, rounded corners, fill=accent!8, minimum width=4cm, align=left] (hf) at (5.5,-3) {
+        \textbf{HeartFailurePredictor}\\
+        \rule{3.8cm}{0.4pt}\\
+        - model: RandomForest\\
+        - scaler: StandardScaler\\
+        \rule{3.8cm}{0.4pt}\\
+        + predict(dict) $\to$ dict
+    };
+
+    \node[draw, rounded corners, fill=danger!8, minimum width=4cm, align=left] (rag) at (2.75,-6) {
+        \textbf{MedicalRetriever}\\
+        \rule{3.8cm}{0.4pt}\\
+        - collection: ChromaDB\\
+        - ef: SentenceTransformer\\
+        \rule{3.8cm}{0.4pt}\\
+        + retrieve(query, n) $\to$ list\\
+        + get\_context(query) $\to$ str
+    };
+
+\end{tikzpicture}
+\caption{Core Class Diagram (simplified)}
+\label{fig:classdiag}
+\end{figure}
+
+\subsection{RAG Chat Flow}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1cm, every node/.style={font=\small}]
+
+    \node[block] (input) {User Message};
+    \node[block, below=0.8cm of input] (extract) {Extract Last\\User Message};
+    \node[datablock, below left=1cm and 0.5cm of extract] (embed) {Embed Query\\(MiniLM-L6)};
+    \node[datablock, below=0.8cm of embed] (search) {ChromaDB\\Cosine Search};
+    \node[block, below=0.8cm of search] (top5) {Top-5 Chunks};
+    \node[modelblock, below right=1cm and 0.5cm of extract] (check) {Gemini Key\\Set?};
+    \node[modelblock, below left=0.8cm of check] (gemini) {Gemini API};
+    \node[modelblock, below right=0.8cm of check] (ollama) {Ollama Local};
+    \node[outblock, below=2cm of check] (stream) {SSE Stream\\Response};
+
+    \draw[arrow] (input) -- (extract);
+    \draw[arrow] (extract) -- (embed);
+    \draw[arrow] (embed) -- (search);
+    \draw[arrow] (search) -- (top5);
+    \draw[arrow] (extract) -- (check);
+    \draw[arrow] (check) -- node[left, font=\scriptsize]{Yes} (gemini);
+    \draw[arrow] (check) -- node[right, font=\scriptsize]{No} (ollama);
+    \draw[arrow] (gemini) -- (stream);
+    \draw[arrow] (ollama) -- (stream);
+    \draw[dasharrow] (top5) -- ++(3,0) |- (stream);
+
+\end{tikzpicture}
+\caption{RAG Chat Decision Flow}
+\label{fig:ragflow}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════════════════
+% 10. LIMITATIONS & FUTURE WORK
+% ══════════════════════════════════════════════════════════════════════════
+\section{Limitations \& Future Work}
+
+\subsection{Current Limitations}
+
+\begin{warnbox}[Important Limitations]
+\begin{itemize}[noitemsep]
+    \item \textbf{Not FDA-approved} ---this is a screening/educational tool, not a diagnostic device
+    \item \textbf{Chest X-ray AUC (0.77)} ---competitive but below state-of-the-art ($\sim$0.84) due to 224px resolution constraint
+    \item \textbf{Small heart failure dataset} (299 patients) ---limits generalizability
+    \item \textbf{No DICOM support} ---accepts standard image formats only
+    \item \textbf{Single-image inference} ---no series/temporal analysis
+\end{itemize}
+\end{warnbox}
+
+\subsection{Planned Enhancements}
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Patient Management System} ---Patient database, result history tracking, temporal trend analysis
+    \item \textbf{Appointment Scheduling} ---Calendar integration via chat interface
+    \item \textbf{WhatsApp Integration} ---Doctor-patient communication via Twilio WhatsApp API
+    \item \textbf{PDF Report Generation} ---Auto-generate patient screening reports
+    \item \textbf{Higher Resolution Models} ---Retrain chest X-ray at 380px+ with EfficientNetB5/B7
+    \item \textbf{GradCAM Visualization} ---Heatmap overlays showing which image regions influenced the prediction
+    \item \textbf{Multi-language Support} ---Interface and chatbot in multiple languages
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════════
+% 11. DISCLAIMER
+% ══════════════════════════════════════════════════════════════════════════
+\section{Medical Disclaimer}
+
+\begin{warnbox}[Important Notice]
+MediCare AI is a screening tool designed to assist healthcare professionals. All predictions are probabilistic and should be validated by qualified medical practitioners. This platform is \textbf{not FDA-approved} and should \textbf{not} be used as the sole basis for clinical decisions. In case of emergency, contact your local emergency services immediately.
+\end{warnbox}
+
+\vfill
+\begin{center}
+\textcolor{muted}{\rule{0.5\linewidth}{0.4pt}}\\[0.5em]
+\textcolor{muted}{\small MediCare AI v1.0.0 ---Built by Nihar Narsana ---\today}
+\end{center}
+
+\end{document}

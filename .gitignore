@@ -1,0 +1,108 @@
+# ===== Claude Code (personal tooling config) =====
+.claude/
+
+# ===== OS / Editor =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ===== Secrets / Env =====
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.crt
+*.p12
+credentials*
+secrets*
+*token*
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+env/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ===== Node / Next.js =====
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+.npm/
+.yarn/
+
+# ===== Datasets (never push) =====
+archive*/
+archive*.zip
+cdc_brfss/
+covid19_radiography/
+ham10000/
+nih_chest_xray14/
+pneumonia_chest_xray/
+heart_failure_clinical_records/
+heart_failure_clinical_records*.csv
+heart+failure+clinical+records.zip
+demo_data/
+*.csv
+*.tsv
+*.parquet
+*.h5
+*.hdf5
+
+# ===== Trained Models / Weights =====
+models/
+*.keras
+*.pkl
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.ckpt
+*.safetensors
+
+# ===== Vector Stores =====
+backend/rag/chroma_db/
+*.sqlite3
+*.db
+
+# ===== Binary / Archive / Large =====
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.iso
+*.dmg
+*.exe
+*.bin
+*.crdownload
+Unconfirmed*.crdownload
+
+# ===== Documents (PDFs / LaTeX build artifacts) =====
+*.pdf
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# ===== Images too large / generated plots =====
+# (keep small logo images in frontend/public — those are intentional)
+
+# ===== Logs =====
+logs/
+*.log
